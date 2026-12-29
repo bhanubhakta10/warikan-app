@@ -180,9 +180,12 @@ h3 {
   border-radius: 8px;
   background: var(--brand);
   color: #ffffff;
-  font-weight: 700;
   padding: 11px 16px;
   text-decoration: none;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .cta:hover {
@@ -848,12 +851,12 @@ button.edit:hover {
 .table-grid {
   display: grid;
   gap: 12px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .table-scroll {
   max-height: none;
-  overflow: visible;
+  overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -959,7 +962,7 @@ button.edit:hover {
   }
 
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 8px;
     height: auto;
   }
@@ -995,7 +998,7 @@ button.edit:hover {
   }
 
   .table-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .snapshot-metrics {

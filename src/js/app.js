@@ -931,17 +931,30 @@ function computeOwesFromNet(net) {
   return result;
 }
 
-function applyPayments(owes, payments) {
-  return owes.map((owe) => {
-    const paid = payments
-      .filter((payment) => payment.fromMemberId === owe.fromMemberId && payment.toMemberId === owe.toMemberId)
-      .reduce((sum, payment) => sum + payment.amountJPY, 0);
-    return {
-      ...owe,
-      paidJPY: Math.min(paid, owe.totalJPY),
-      remainingJPY: Math.max(owe.totalJPY - paid, 0)
-    };
+// Joins two lists into table rows:
+// - remainingOwes: who still has to pay whom, after all payments
+// - payments: what has already been paid
+// A payment always keeps its row, even when a later expense changes who owes whom.
+function addPaidAmounts(remainingOwes, payments) {
+  const rows = [];
+
+  function rowFor(fromMemberId, toMemberId) {
+    let row = rows.find((item) => item.fromMemberId === fromMemberId && item.toMemberId === toMemberId);
+    if (!row) {
+      row = { fromMemberId, toMemberId, paidJPY: 0, remainingJPY: 0 };
+      rows.push(row);
+    }
+    return row;
+  }
+
+  remainingOwes.forEach((owe) => {
+    rowFor(owe.fromMemberId, owe.toMemberId).remainingJPY = owe.totalJPY;
   });
+  payments.forEach((payment) => {
+    rowFor(payment.fromMemberId, payment.toMemberId).paidJPY += payment.amountJPY;
+  });
+
+  return rows.map((row) => ({ ...row, totalJPY: row.paidJPY + row.remainingJPY }));
 }
 
 function renderBalanceTables(eventId, members) {
@@ -983,7 +996,7 @@ function renderBalanceTables(eventId, members) {
     })
     .join("");
 
-  const owes = applyPayments(computeOwesFromNet(baseNet), payments);
+  const owes = addPaidAmounts(computeOwesFromNet(adjustedNet), payments);
   const visibleOwes = appState.viewerMemberId
     ? owes.filter((owe) => owe.fromMemberId === appState.viewerMemberId || owe.toMemberId === appState.viewerMemberId)
     : owes;

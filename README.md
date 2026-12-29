@@ -31,7 +31,7 @@ It helps you:
 
 1. Open the project folder in VS Code.
 2. Open `welcome.html` in a browser.
-3. Start by creating an event on the Events page.
+3. Click `Try a sample trip`, or create your own event on the Events page.
 4. Open the dashboard for that event.
 
 No backend setup is required.
